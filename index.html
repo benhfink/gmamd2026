@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Mother's Day Grandma!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink:    #f06292;
+      --purple:  #9b59b6;
+      --dark-p:  #4b0082;
+      --cream:   #fff0f5;
+      --dark:    #2c003e;
+      --radius:  18px;
+      --shadow:  0 8px 32px rgba(44,0,62,.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: linear-gradient(160deg, var(--dark-p) 0%, var(--purple) 55%, var(--pink) 100%);
+      min-height: 100vh;
+      font-family: 'Lato', sans-serif;
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* ── Confetti canvas ──────────────────────────────────── */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Card wrapper ─────────────────────────────────────── */
+    .card {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      padding: 32px 16px 24px;
+    }
+
+    .header h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0,0,0,.25);
+      line-height: 1.15;
+    }
+
+    .header h1 span {
+      display: block;
+      font-size: clamp(1.6rem, 7vw, 2.2rem);
+      color: var(--pink);
+    }
+
+    .header .year-badge {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--pink);
+      color: var(--dark-p);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      padding: 6px 22px;
+      border-radius: 50px;
+      text-transform: uppercase;
+    }
+
+    /* ── Section title ────────────────────────────────────── */
+    .section-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.4rem;
+      color: #fff;
+      text-align: center;
+      margin: 32px 0 16px;
+      text-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+
+    /* ── Photo grid ───────────────────────────────────────── */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-slot {
+      position: relative;
+      background: var(--cream);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .4s ease;
+    }
+
+    .photo-slot:hover img,
+    .photo-slot:focus-within img {
+      transform: scale(1.06);
+    }
+
+    /* placeholder shown when no real image is provided */
+    .photo-slot .placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+      color: var(--dark-p);
+      font-size: .82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+      padding: 12px;
+    }
+
+    /* caption ribbon */
+    .photo-slot .caption {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(44,0,62,.65));
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-align: center;
+      padding: 22px 8px 8px;
+    }
+
+    /* ── Message card ─────────────────────────────────────── */
+    .message-card {
+      background: var(--cream);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px 32px;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .message-card::before {
+      content: '';
+      pointer-events: none;
+    }
+
+    .message-card .from-label {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 12px;
+    }
+
+    .message-card p {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--dark);
+    }
+
+    .message-card p + p {
+      margin-top: 14px;
+    }
+
+    .message-card .signature {
+      margin-top: 22px;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.3rem;
+      color: var(--dark-p);
+    }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      margin-top: 36px;
+      padding-bottom: 8px;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.8);
+      font-size: .85rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="card" role="main">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <h1>
+        Happy Mother's Day
+        <span>Grandma!</span>
+      </h1>
+      <div class="year-badge">2026</div>
+    </header>
+
+    <!-- ── Photo grid ── -->
+
+    <section class="photo-grid" aria-label="Photo memories">
+
+      <!-- Photo 1 – replace src with a real photo path, e.g. images/photo1.jpg -->
+      <div class="photo-slot">
+        <img src="images/photo1.jpeg"
+             alt="A favourite memory"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="placeholder" style="display:none">
+          Add photo 1
+        </div>
+      </div>
+
+      <!-- Photo 2 -->
+      <div class="photo-slot">
+        <img src="images/photo2.jpeg"
+             alt="A favourite memory"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="placeholder" style="display:none">
+          Add photo 2
+        </div>
+      </div>
+
+      <!-- Photo 3 -->
+      <div class="photo-slot">
+        <img src="images/photo3.jpeg"
+             alt="A favourite memory"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="placeholder" style="display:none">
+          Add photo 3
+        </div>
+      </div>
+
+      <!-- Photo 4 -->
+      <div class="photo-slot">
+        <img src="images/photo4.jpeg"
+             alt="A favourite memory"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="placeholder" style="display:none">
+          Add photo 4
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Birthday message ── -->
+
+    <article class="message-card">
+
+      <p>
+        Dear Grandma,
+      </p>
+
+      <p>
+        Happy Mother's Day! You are the best grandma I could ever ask for, and I love you so much. Visiting you in Boston is always the highlight of my month, and I love it when you come down to the city for weekend visits! I absolutely can't wait for our trip to Maine this summer and (maybe) the week we'll get to spend together after it! I hope you have the best day ever and I love you so, so much! I can't wait to see you soon!
+      </p>
+
+      <p class="signature">
+        Love,<br>Benji
+      </p>
+    </article>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+      <p>May 10, 2026</p>
+    </footer>
+
+  </main>
+
+  <!-- ── Confetti animation ── -->
+  <script>
+    (function () {
+      'use strict';
+
+      var canvas = document.getElementById('confetti-canvas');
+      var ctx    = canvas.getContext('2d');
+      var pieces = [];
+      var COLORS = ['#f06292','#9b59b6','#4b0082','#ffffff','#e91e63','#8e44ad'];
+      var COUNT  = 80;
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+
+      function Piece() {
+        this.reset(true);
+      }
+      Piece.prototype.reset = function (initial) {
+        this.x     = rand(0, canvas.width);
+        this.y     = initial ? rand(-canvas.height, 0) : -20;
+        this.w     = rand(8, 16);
+        this.h     = rand(4, 10);
+        this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        this.rot   = rand(0, Math.PI * 2);
+        this.vx    = rand(-1.2, 1.2);
+        this.vy    = rand(1.2, 3.2);
+        this.vrot  = rand(-0.06, 0.06);
+        this.alpha = rand(0.6, 1);
+      };
+      Piece.prototype.update = function () {
+        this.x   += this.vx;
+        this.y   += this.vy;
+        this.rot += this.vrot;
+        if (this.y > canvas.height + 20) this.reset(false);
+      };
+      Piece.prototype.draw = function () {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle   = this.color;
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+        ctx.restore();
+      };
+
+      for (var i = 0; i < COUNT; i++) { pieces.push(new Piece()); }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var j = 0; j < pieces.length; j++) {
+          pieces[j].update();
+          pieces[j].draw();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }());
+  </script>
+</body>
+</html>
